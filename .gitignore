@@ -1,6 +1,7 @@
 # Build artefacts and local tooling
 rokkse-site.zip
 tools/shots/
+tools/shots-live/
 node_modules/
 .DS_Store
 Thumbs.db
