@@ -60,6 +60,11 @@ for (const [f, src] of Object.entries(html)) {
   if (!/<footer id="site-footer"><\/footer>/.test(src)) problems.push(`${f}: missing footer placeholder`);
   if (!/data-page="/.test(src)) problems.push(`${f}: missing data-page attribute`);
   if (/{{[A-Z_]+}}/.test(src)) problems.push(`${f}: unresolved placeholder token`);
+  // Root-absolute internal refs break when the site is hosted under a sub-path
+  // (e.g. GitHub Pages project URLs) — everything internal must be relative.
+  (src.match(/(?:href|src)="\/[\w.\-]+/g) || []).forEach((r) => {
+    problems.push(`${f}: root-absolute internal ref ${r} (breaks sub-path hosting)`);
+  });
   if (/index\.html/i.test(src.replace(/<!--[\s\S]*?-->/g, ''))) {
     problems.push(`${f}: mentions index.html (canonical must not)`);
   }
@@ -82,6 +87,9 @@ for (const fn of ['renderHeader', 'renderFooter', 'applySEO', 'loadSprite', 'ini
   if (!js.includes(fn)) problems.push(`js/main.js: missing responsibility ${fn}`);
 }
 if (/app-ads\.txt/.test(js)) problems.push('js/main.js: must not reference app-ads.txt');
+(js.match(/href="\/[\w.\-]+/g) || []).forEach((r) => {
+  problems.push(`js/main.js: root-absolute internal ref ${r} (breaks sub-path hosting)`);
+});
 
 // ---------------------------------------------------------------- 3. replacement table
 const FORBIDDEN = [

@@ -188,7 +188,7 @@
     host.className = 'site-header';
     host.innerHTML =
       '<div class="container site-header__inner">' +
-      '<a class="brand" href="/" aria-label="' +
+      '<a class="brand" href="./" aria-label="' +
       escapeHtml(COMPANY.name) +
       ' — home">' +
       '<span class="brand__mark">' +
@@ -206,7 +206,7 @@
       '</ul>' +
       '</nav>' +
       '<div class="header-actions">' +
-      '<a class="btn btn--primary btn--sm" href="/contact.html">Talk to us</a>' +
+      '<a class="btn btn--primary btn--sm" href="contact.html">Talk to us</a>' +
       '<button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="primary-nav">' +
       icon('menu', 'icon-menu') +
       icon('close', 'icon-close') +
@@ -230,7 +230,7 @@
       '<div class="container">' +
       '<div class="site-footer__grid">' +
       '<div>' +
-      '<a class="brand" href="/" style="color:#fff;margin-bottom:1rem">' +
+      '<a class="brand" href="./" style="color:#fff;margin-bottom:1rem">' +
       '<span class="brand__mark" style="background:#fff;color:#0a1c2e">' +
       icon('logo') +
       '</span>' +
@@ -245,20 +245,20 @@
       '<div>' +
       '<h4>Company</h4>' +
       '<ul class="footer-list">' +
-      '<li><a href="/services.html">Beauty &amp; Skincare Trade</a></li>' +
-      '<li><a href="/services.html">Formulation &amp; Packaging Design</a></li>' +
-      '<li><a href="/services.html">Brand Operation &amp; Marketing</a></li>' +
-      '<li><a href="/services.html">Import &amp; Export</a></li>' +
-      '<li><a href="/services.html">Business Information Consultation</a></li>' +
+      '<li><a href="services.html">Beauty &amp; Skincare Trade</a></li>' +
+      '<li><a href="services.html">Formulation &amp; Packaging Design</a></li>' +
+      '<li><a href="services.html">Brand Operation &amp; Marketing</a></li>' +
+      '<li><a href="services.html">Import &amp; Export</a></li>' +
+      '<li><a href="services.html">Business Information Consultation</a></li>' +
       '</ul></div>' +
       '<div>' +
       '<h4>Explore</h4>' +
       '<ul class="footer-list">' +
-      '<li><a href="/">Home</a></li>' +
-      '<li><a href="/services.html">Services</a></li>' +
-      '<li><a href="/culture.html">Culture</a></li>' +
-      '<li><a href="/news.html">News</a></li>' +
-      '<li><a href="/contact.html">Contact</a></li>' +
+      '<li><a href="./">Home</a></li>' +
+      '<li><a href="services.html">Services</a></li>' +
+      '<li><a href="culture.html">Culture</a></li>' +
+      '<li><a href="news.html">News</a></li>' +
+      '<li><a href="contact.html">Contact</a></li>' +
       '</ul></div>' +
       '<div>' +
       '<h4>Get in touch</h4>' +
@@ -301,9 +301,9 @@
       escapeHtml(COMPANY.name) +
       '. All rights reserved.</span>' +
       '<div class="footer-legal__links">' +
-      '<a href="/privacy.html">Privacy Policy</a>' +
-      '<a href="/terms.html">Terms of Service</a>' +
-      '<a href="/contact.html">Contact</a>' +
+      '<a href="privacy.html">Privacy Policy</a>' +
+      '<a href="terms.html">Terms of Service</a>' +
+      '<a href="contact.html">Contact</a>' +
       '</div>' +
       '</div>' +
       '</div>';
