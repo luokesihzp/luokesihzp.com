@@ -1,0 +1,11 @@
+# Build artefacts and local tooling
+rokkse-site.zip
+tools/shots/
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Internal build documents — these reference source-company placeholders
+# and are not part of the published website.
+SPEC.txt
+tihuan.txt
