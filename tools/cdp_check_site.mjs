@@ -36,7 +36,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // ---- static server ----
 const server = createServer(async (req, res) => {
   let url = decodeURIComponent(req.url.split('?')[0]);
-  if (url === '/') url = '/index.html';
+  // Simulate a GitHub Pages project sub-path: /luokesihzp.com/<file>
+  url = url.replace(/^\/luokesihzp\.com/, '');
+  if (url === '/' || url === '') url = '/index.html';
   const file = join(ROOT, normalize(url).replace(/^([/\\])+/, ''));
   try {
     const st = await stat(file);
@@ -185,6 +187,60 @@ try {
 
   mkdirSync(SHOTS, { recursive: true });
 
+  // ---- SUB-PATH DEPLOYMENT SIMULATION (GitHub Pages project URL) ----
+  // Every internal link must resolve inside /luokesihzp.com/ and the active
+  // nav item must still light up.
+  const SUB = '/luokesihzp.com';
+  const subPathResults = [];
+  for (const [route, file] of PAGES) {
+    consoleErrors = [];
+    failedRequests = [];
+    await send('Page.navigate', { url: `http://127.0.0.1:${PORT}${SUB}${route === '/' ? '/' : route}` });
+    await sleep(1800);
+    const ev = await send('Runtime.evaluate', { expression: METRICS, awaitPromise: true, returnByValue: true });
+    if (!ev || !ev.result || !ev.result.result || ev.result.exceptionDetails) {
+      problems.push(`[sub-path] ${file}: metrics error ${JSON.stringify(ev).slice(0, 300)}`);
+      continue;
+    }
+    const m = ev.result.result.value;
+    subPathResults.push({ file, pathname: m.url, active: m.activeNav, brokenImgs: m.brokenImgs.length, header: m.headerInjected, footer: m.footerInjected, overflow: m.hOverflow });
+    if (!m.headerInjected || !m.footerInjected) problems.push(`[sub-path] ${file}: header/footer not injected`);
+    if (m.brokenImgs.length) problems.push(`[sub-path] ${file}: broken images ${m.brokenImgs.join(', ')}`);
+    if (m.hOverflow > 2) problems.push(`[sub-path] ${file}: overflow ${m.hOverflow}px`);
+    if (['/index.html', '/services.html', '/culture.html', '/news.html', '/contact.html'].includes(route) && m.activeNav === null) {
+      problems.push(`[sub-path] ${file}: active nav not resolved`);
+    }
+    if (failedRequests.length) problems.push(`[sub-path] ${file}: failed requests ${JSON.stringify(failedRequests)}`);
+    if (consoleErrors.length) problems.push(`[sub-path] ${file}: console errors ${JSON.stringify(consoleErrors)}`);
+  }
+
+  // Nav click must stay inside the sub-path
+  await send('Page.navigate', { url: `http://127.0.0.1:${PORT}${SUB}/` });
+  await sleep(1800);
+  const clickRes = await send('Runtime.evaluate', {
+    returnByValue: true, expression: `(() => {
+      const links = Array.from(document.querySelectorAll('.nav__link'));
+      const link = links.find(a => (a.getAttribute('href') || '').endsWith('services.html'));
+      if (!link) return 'NO_LINK_FOUND:' + links.map(a => a.getAttribute('href')).join(',');
+      link.click();
+      return 'clicked';
+    })()`
+  });
+  await sleep(2200); // navigation replaces the execution context — poll it separately
+  const hrefRes = await send('Runtime.evaluate', {
+    returnByValue: true, expression: `({ href: location.pathname, title: document.title })`
+  });
+  const nc = (hrefRes && hrefRes.result && hrefRes.result.result && hrefRes.result.result.value) || { href: '(failed)', title: '' };
+  if (clickRes && clickRes.result && clickRes.result.result && String(clickRes.result.result.value).startsWith('NO_LINK')) {
+    problems.push(`[sub-path] nav link not found: ${clickRes.result.result.value}`);
+  }
+  if (!/^\/luokesihzp\.com\/services\.html$/.test(nc.href)) {
+    problems.push(`[sub-path] nav click left the sub-path: ${nc.href}`);
+  }
+  if (!/^\/luokesihzp\.com\/services\.html$/.test(nc.href)) {
+    problems.push(`[sub-path] nav click left the sub-path: ${nc.href}`);
+  }
+
   for (const [route, file] of PAGES) {
     consoleErrors = [];
     failedRequests = [];
@@ -317,6 +373,11 @@ try {
   console.log(`\ninteractions: filter ${JSON.stringify(ft)}`);
   console.log(`interactions: form   ${JSON.stringify(fm)}`);
   console.log(`interactions: faq    ${JSON.stringify(fq)}`);
+  console.log('\nSUB-PATH DEPLOYMENT SIMULATION (/luokesihzp.com)');
+  subPathResults.forEach((r) => {
+    console.log(`  ${r.file.padEnd(16)} path=${r.pathname.padEnd(34)} active=${String(r.active).padEnd(10)} broken=${r.brokenImgs} overflow=${r.overflow}`);
+  });
+  console.log(`  nav click -> ${nc.href} (${nc.title.slice(0, 46)})`);
   console.log('-'.repeat(78));
   if (problems.length === 0) {
     console.log('RESULT: PASS — 0 problems');

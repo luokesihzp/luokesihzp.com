@@ -31,11 +31,11 @@
   };
 
   var NAV_ITEMS = [
-    { label: 'Home', href: '/' },
-    { label: 'Services', href: '/services.html' },
-    { label: 'Culture', href: '/culture.html' },
-    { label: 'News', href: '/news.html' },
-    { label: 'Contact', href: '/contact.html' }
+    { label: 'Home', href: './' },
+    { label: 'Services', href: 'services.html' },
+    { label: 'Culture', href: 'culture.html' },
+    { label: 'News', href: 'news.html' },
+    { label: 'Contact', href: 'contact.html' }
   ];
 
   var SPRITE_URL = 'images/sprite.svg';
@@ -140,16 +140,19 @@
   }
 
   function currentPath() {
-    var p = window.location.pathname;
-    if (!p || p === '/') return '/';
-    if (p === '/index.html') return '/';
-    return p;
+    var p = window.location.pathname.replace(/\\/g, '/');
+    var file = p.substring(p.lastIndexOf('/') + 1);
+    if (!file || file === 'index.html') return '/';
+    return '/' + file;
   }
 
   function isActive(href) {
     var p = currentPath();
-    if (href === '/') return p === '/';
-    return p === href;
+    // Normalise "./", "/" and "/page.html" to the same comparison form so the
+    // active state survives root-domain and sub-path (GitHub Pages) hosting.
+    var h = String(href).replace(/^\.\//, '').replace(/^\//, '');
+    if (!h || h === 'index.html') return p === '/';
+    return p === '/' + h;
   }
 
   function escapeHtml(str) {
